@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard - Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#050505',
+                            800: '#0a0a0a',
+                            700: '#121212',
+                            600: '#1a1a1a',
+                        },
+                        accent: {
+                            blue: '#1975d2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+        }
+
+        .sidebar {
+            background-color: #080808;
+            border-right: 1px solid #1a1a1a;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, #1975d2 0%, #1975d2dd 100%);
+            box-shadow: 0 4px 12px rgba(25, 117, 210, 0.3);
+        }
+
+        .card {
+            background-color: #0f0f0f;
+            border: 1px solid #1f1f1f;
+        }
+
+        .table-header {
+            background-color: #141414;
+        }
+
+        .table-row {
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+
+<body class="text-white h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 flex flex-col flex-shrink-0 z-20">
+        <div class="p-6 flex items-center gap-3">
+            <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center shadow-lg shadow-blue-900/40">
+                <span class="material-symbols-outlined text-white text-xl">security</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm tracking-wide">SAFEGUARD</h1>
+                <p class="text-[10px] text-slate-500 font-semibold tracking-wider">ADMIN PANEL</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 space-y-1 mt-4">
+            <a href="#" onclick="switchView('dashboard'); return false;" id="nav-dashboard"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-md text-white transition-all">
+                <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a href="#" onclick="switchView('accidents'); return false;" id="nav-accidents"
+                class="flex items-center gap-3 px-4 py-3 rounded-md text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <span class="material-symbols-outlined text-[20px]">warning</span>
+                <span class="text-sm font-medium">Accidents</span>
+            </a>
+            <a href="#" onclick="switchView('admin'); return false;" id="nav-admin"
+                class="flex items-center gap-3 px-4 py-3 rounded-md text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                <span class="text-sm font-medium">Admin</span>
+            </a>
+
+            <!-- Reports section removed -->
+        </nav>
+
+        <div class="p-4 border-t border-white/5">
+            <div class="flex items-center gap-3 px-2">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
+                    <span class="material-symbols-outlined text-sm">person</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold truncate">John Doe</p>
+                    <p class="text-[10px] text-slate-500 truncate">System Overseer</p>
+                </div>
+                <button onclick="window.location.href='index.html'"
+                    class="text-slate-500 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-lg">logout</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#050505]">
+
+        <!-- Top Bar -->
+        <header class="h-16 flex items-center justify-between px-8 border-b border-white/5">
+            <div class="w-96">
+                <div class="relative">
+                    <span
+                        class="material-symbols-outlined absolute left-3 top-2.5 text-slate-600 text-[20px]">search</span>
+                    <input type="text" placeholder="Search accidents, IDs, or locations..."
+                        class="w-full bg-[#0a0a0a] border border-[#1f1f1f] rounded text-sm text-slate-300 pl-10 pr-4 py-2 focus:outline-none focus:border-blue-600/50 transition-colors">
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="simulateBtn"
+                    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-xs font-bold uppercase tracking-wide flex items-center gap-2 transition-all shadow-lg shadow-blue-600/20">
+                    <span class="material-symbols-outlined text-[16px]">add_circle</span> Simulate Accident
+                </button>
+                <div class="h-6 w-px bg-white/10 mx-2"></div>
+                <button
+                    class="w-9 h-9 rounded-full bg-[#0a0a0a] border border-[#1f1f1f] flex items-center justify-center text-slate-400 hover:text-white hover:border-slate-700 transition-all relative">
+                    <span class="material-symbols-outlined text-[20px]">notifications</span>
+                    <span class="absolute top-2 right-2.5 w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                </button>
+                <button
+                    class="w-9 h-9 rounded-full bg-[#0a0a0a] border border-[#1f1f1f] flex items-center justify-center text-slate-400 hover:text-white hover:border-slate-700 transition-all">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+
+            <!-- Items Grid (Dashboard View) -->
+            <div id="view-dashboard" class="grid grid-cols-3 gap-6 mb-8">
+                <!-- Stat Card 1 -->
+                <div class="card p-6 rounded-lg relative overflow-hidden group">
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Total Accidents
+                            Today</p>
+                        <h3 id="stat-total" class="text-3xl font-bold text-white mb-2">--</h3>
+                        <div class="flex items-center text-[11px] text-emerald-500 font-medium">
+                            <span class="material-symbols-outlined text-[14px] mr-1">trending_up</span>
+                            Live Updates
+                        </div>
+                    </div>
+                    <div
+                        class="absolute right-4 top-4 w-10 h-10 bg-blue-900/20 rounded flex items-center justify-center text-blue-500">
+                        <span class="material-symbols-outlined">medical_services</span>
+                    </div>
+                </div>
+
+                <!-- Stat Card 2 -->
+                <div class="card p-6 rounded-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Pending Cases</p>
+                        <h3 id="stat-pending" class="text-3xl font-bold text-white mb-2">--</h3>
+                        <div class="flex items-center text-[11px] text-slate-500 font-medium">
+                            REQUIRES IMMEDIATE ATTENTION
+                        </div>
+                    </div>
+                    <div
+                        class="absolute right-4 top-4 w-10 h-10 bg-amber-900/20 rounded flex items-center justify-center text-amber-500">
+                        <span class="material-symbols-outlined">assignment_late</span>
+                    </div>
+                </div>
+
+                <!-- Stat Card 3 -->
+                <div class="card p-6 rounded-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Resolved Cases
+                        </p>
+                        <h3 id="stat-resolved" class="text-3xl font-bold text-white mb-2">--</h3>
+                        <div class="flex items-center text-[11px] text-emerald-500 font-medium">
+                            <span class="material-symbols-outlined text-[14px] mr-1">check_circle</span>
+                            Target: 100%
+                        </div>
+                    </div>
+                    <div
+                        class="absolute right-4 top-4 w-10 h-10 bg-emerald-900/20 rounded flex items-center justify-center text-emerald-500">
+                        <span class="material-symbols-outlined">task_alt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Accidents Section (Accidents View) -->
+            <div id="view-accidents" class="mb-8 hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-blue-500 text-lg">list_alt</span>
+                        <h2 class="text-lg font-semibold">Recent Accidents</h2>
+                    </div>
+                    <button id="refreshBtn"
+                        class="text-[11px] font-bold text-blue-500 hover:text-blue-400 uppercase tracking-wide">
+                        Refresh List
+                    </button>
+                </div>
+
+                <div class="card rounded-lg overflow-hidden">
+                    <div
+                        class="grid grid-cols-12 gap-4 bg-[#111] px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-white/5">
+                        <div class="col-span-5">Location</div>
+                        <div class="col-span-2">Severity</div>
+                        <div class="col-span-2">Status</div>
+                        <div class="col-span-3 text-right">Action</div>
+                    </div>
+
+                    <div id="accidents-list" class="max-h-96 overflow-y-auto">
+                        <!-- Content will be injected by Firebase -->
+                        <div class="p-8 text-center text-slate-500 text-sm">
+                            <span
+                                class="material-symbols-outlined text-4xl mb-2 opacity-50 block mx-auto">cloud_sync</span>
+                            Loading real-time data...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Section Grid (Admin View) -->
+            <div id="view-admin" class="grid grid-cols-2 gap-8 hidden">
+
+                <!-- History Log -->
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-blue-500 text-lg">history</span>
+                        <h2 class="text-lg font-semibold">Historical Log</h2>
+                    </div>
+
+                    <div class="card rounded-lg overflow-hidden">
+                        <div
+                            class="grid grid-cols-12 gap-2 bg-[#111] px-5 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-white/5">
+                            <div class="col-span-6">Event</div>
+                            <div class="col-span-3 text-right">Date</div>
+                            <div class="col-span-3 text-right">Time</div>
+                        </div>
+
+                        <div
+                            class="grid grid-cols-12 gap-2 px-5 py-3 border-b border-white/5 items-center hover:bg-white/[0.02]">
+                            <div class="col-span-6 text-xs text-slate-300">System Boot Sequence</div>
+                            <div class="col-span-3 text-xs text-slate-500 text-right">Today</div>
+                            <div class="col-span-3 text-xs text-slate-500 text-right font-mono">08:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hospital Network -->
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-blue-500 text-lg">medical_services</span>
+                        <h2 class="text-lg font-semibold">Hospital Network</h2>
+                    </div>
+
+                    <div class="card rounded-lg overflow-hidden">
+                        <div
+                            class="grid grid-cols-12 gap-2 bg-[#111] px-5 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-white/5">
+                            <div class="col-span-6">Facility</div>
+                            <div class="col-span-4">Capacity</div>
+                            <div class="col-span-2 text-right">Status</div>
+                        </div>
+
+                        <div
+                            class="grid grid-cols-12 gap-2 px-5 py-3 border-b border-white/5 items-center hover:bg-white/[0.02]">
+                            <div class="col-span-6 text-xs text-slate-300">St. Mary's Trauma Center</div>
+                            <div class="col-span-4 text-xs text-slate-500">82% Full</div>
+                            <div class="col-span-2 flex justify-end">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        </div>
+    </main>
+
+    <!-- Map Modal -->
+    <div id="mapModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#0c0c0c] border border-white/10 rounded-lg w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-white/10 flex justify-between items-center bg-[#111]">
+                <div>
+                    <h3 class="font-bold text-white text-lg">Incident Location</h3>
+                    <p class="text-xs text-slate-500 font-mono" id="mapModalId">ID: --</p>
+                </div>
+                <button onclick="closeMap()" class="text-slate-500 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex-1 relative bg-slate-900">
+                <div id="adminMap" class="absolute inset-0 z-0"></div>
+            </div>
+            <div class="p-4 border-t border-white/10 flex justify-end gap-3 bg-[#111]">
+                <button onclick="closeMap()"
+                    class="px-4 py-2 rounded text-xs font-bold uppercase text-slate-400 hover:text-white border border-white/10 hover:border-white/30 transition-all">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // DOM Elements
+        const listContainer = document.getElementById('accidents-list');
+        const statTotal = document.getElementById('stat-total');
+        const statPending = document.getElementById('stat-pending');
+        const statResolved = document.getElementById('stat-resolved');
+        const simulateBtn = document.getElementById('simulateBtn');
+
+        // Map Variables
+        let map = null;
+        let marker = null;
+
+        window.closeMap = function () {
+            document.getElementById('mapModal').classList.add('hidden');
+        }
+
+        window.openMap = function (lat, lng, id) {
+            const modal = document.getElementById('mapModal');
+            modal.classList.remove('hidden');
+            document.getElementById('mapModalId').innerText = "ID: " + id;
+
+            if (!map) {
+                map = L.map('adminMap').setView([lat, lng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(map);
+            } else {
+                map.invalidateSize();
+                map.setView([lat, lng], 13);
+            }
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<b>Incident ${id}</b><br>Location: ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+                .openPopup();
+
+            // Leaflet needs a moment to resize correctly after container becomes visible
+            setTimeout(() => { map.invalidateSize(); }, 200);
+        }
+
+        window.resolveIncident = async function (id) {
+            if (!confirm("Are you sure you want to resolve this incident?")) return;
+            try {
+                await updateDoc(doc(db, "accidents", id), {
+                    status: "RESOLVED"
+                });
+                // Alert optional, UI updates automatically
+            } catch (e) {
+                console.error("Error resolving:", e);
+                alert("Failed to resolve incident.");
+            }
+        }
+
+        // Navigation Logic
+        window.switchView = function (viewName) {
+            // Hide all views
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-accidents').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+
+            // Deactivate all nav items
+            document.getElementById('nav-dashboard').classList.remove('active', 'text-white');
+            document.getElementById('nav-dashboard').classList.add('text-slate-400');
+
+            document.getElementById('nav-accidents').classList.remove('active', 'text-white');
+            document.getElementById('nav-accidents').classList.add('text-slate-400');
+
+            document.getElementById('nav-admin').classList.remove('active', 'text-white');
+            document.getElementById('nav-admin').classList.add('text-slate-400');
+
+            // Show selected view
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+
+            // Activate selected nav item
+            const navItem = document.getElementById('nav-' + viewName);
+            navItem.classList.add('active', 'text-white');
+            navItem.classList.remove('text-slate-400');
+
+            // Special styling fix since active class handles background/border
+            if (viewName === 'dashboard') {
+                // Style already in CSS for .active
+            }
+        }
+
+        // --- 1. SIMULATE DATA (Answers User Question) ---
+        // This function creates a dummy accident to show how data flows into the system
+        async function simulateAccident() {
+            const locations = ["Downtown Junction, NY", "Harbor Freeway, CA", "Suburban Ave, TX", "Route 66, AZ", "5th & Main, LA"];
+            const severities = ["HIGH", "MEDIUM", "LOW"];
+
+            const randomLoc = locations[Math.floor(Math.random() * locations.length)];
+            const randomSev = severities[Math.floor(Math.random() * severities.length)];
+            const randomId = "ACC-2024-" + Math.floor(1000 + Math.random() * 9000);
+
+            try {
+                await addDoc(collection(db, "accidents"), {
+                    id: randomId,
+                    location: randomLoc,
+                    severity: randomSev,
+                    status: "PENDING",
+                    timestamp: serverTimestamp(),
+                    coordinates: {
+                        lat: 34.0522 + (Math.random() - 0.5) * 0.1,
+                        lng: -118.2437 + (Math.random() - 0.5) * 0.1
+                    }
+                });
+                console.log("Simulated Accident Added!");
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                alert("Error simulating accident. Check console.");
+            }
+        }
+
+        simulateBtn.addEventListener('click', simulateAccident);
+
+        // --- 2. READ REAL-TIME DATA ---
+        // Listen to the 'accidents' collection
+        const q = query(collection(db, "accidents"), orderBy("timestamp", "desc"), limit(20));
+
+        onSnapshot(q, (snapshot) => {
+            // Update Stats
+            let total = snapshot.size; // Note: In real app, use aggregation queries for total count
+            let pending = 0;
+            let resolved = 0;
+
+            // Clear List
+            listContainer.innerHTML = '';
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+
+                // Count Stats
+                if (data.status === 'PENDING') pending++;
+                if (data.status === 'RESOLVED') resolved++;
+                if (data.status === 'ACTIVE') pending++; // Treat active as pending for this view
+
+                // Render Row
+                const row = document.createElement('div');
+                row.className = "grid grid-cols-12 gap-4 px-6 py-4 items-center table-row hover:bg-white/[0.02] transition-colors border-b border-white/5";
+
+                // Badge Styles
+                let badgeClass = "";
+                if (data.severity === 'HIGH') badgeClass = "bg-red-500/10 text-red-500 border-red-500/20";
+                else if (data.severity === 'MEDIUM') badgeClass = "bg-amber-500/10 text-amber-500 border-amber-500/20";
+                else badgeClass = "bg-slate-500/10 text-slate-400 border-slate-500/20";
+
+                let statusClass = "";
+                if (data.status === 'PENDING') statusClass = "bg-amber-500/10 text-amber-500 border-amber-500/20";
+                else if (data.status === 'RESOLVED') statusClass = "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
+                else statusClass = "bg-blue-500/10 text-blue-500 border-blue-500/20";
+
+                row.innerHTML = `
+                    <div class="col-span-5">
+                        <p class="text-sm font-semibold text-white">${data.location || 'Unknown Location'}</p>
+                        <p class="text-[11px] text-slate-500 font-mono mt-0.5">ID: ${data.id || doc.id}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="border ${badgeClass} status-badge">${data.severity || 'N/A'}</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="border ${statusClass} status-badge">${data.status || 'UNKNOWN'}</span>
+                    </div>
+                    <div class="col-span-3 text-right">
+                        <button onclick="openMap(${data.coordinates?.lat || 0}, ${data.coordinates?.lng || 0}, '${data.id}')" class="text-[11px] font-bold text-blue-500 hover:text-blue-400 uppercase tracking-wide flex items-center justify-end gap-1 ml-auto">
+                            <span class="material-symbols-outlined text-sm">map</span> VIEW MAP
+                        </button>
+                        ${data.status !== 'RESOLVED' ?
+                        `<button onclick="resolveIncident('${doc.id}')" class="mt-2 text-[10px] font-bold text-emerald-500 hover:text-emerald-400 uppercase tracking-wide flex items-center justify-end gap-1 ml-auto border border-emerald-500/20 px-2 py-1 rounded hover:bg-emerald-500/10 transition-all">
+                            <span class="material-symbols-outlined text-sm">check_circle</span> RESOLVE
+                        </button>` : ''}
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+
+            // Update DOM Stats
+            statTotal.innerText = total;
+            statPending.innerText = pending;
+            statResolved.innerText = resolved;
+
+            if (total === 0) {
+                listContainer.innerHTML = `
+                    <div class="p-8 text-center text-slate-500 text-sm">
+                        No accidents recorded. Click "Simulate Accident" to test.
+                    </div>
+                 `;
+            }
+        });
+
+    </script>
+</body>
+
+</html>

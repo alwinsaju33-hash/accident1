@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accident Detection System - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gray: {
+                            850: '#1f2937',
+                            900: '#111827',
+                            950: '#0B0F19', // Deep dark blue-black
+                        },
+                        blue: {
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 base */
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
+        }
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        .glow-text {
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="text-white h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="w-full p-6 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-blue-500 text-3xl">location_on</span>
+            <h1 class="font-bold tracking-wider text-lg">ACCIDENT DETECTION SYSTEM</h1>
+        </div>
+        <div class="text-xs font-semibold tracking-widest text-slate-400">
+            SYSTEM STATUS: <span class="text-emerald-500 ml-1">OPERATIONAL</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col items-center justify-center relative">
+        
+        <!-- Background Elements -->
+        <div class="absolute top-10 right-20 text-blue-900/20 pointer-events-none">
+            <span class="material-symbols-outlined text-[120px]">target</span>
+        </div>
+        <div class="absolute bottom-10 left-20 text-blue-900/20 pointer-events-none">
+            <span class="material-symbols-outlined text-[120px]">radar</span>
+        </div>
+
+        <div class="relative z-10 w-full max-w-md px-4">
+            
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Secure Access</h2>
+                <p class="text-slate-400 text-sm">Authorized Personnel & First Responders Only</p>
+            </div>
+
+            <div class="login-card rounded-lg p-8 shadow-2xl">
+                
+                <!-- Icon -->
+                <div class="flex justify-center mb-8">
+                    <div class="w-12 h-12 rounded bg-blue-500/10 flex items-center justify-center text-blue-500">
+                        <span class="material-symbols-outlined text-2xl">shield</span>
+                    </div>
+                </div>
+
+                <!-- Role Tabs -->
+                <div class="grid grid-cols-2 gap-0 mb-8 border-b border-white/10 pb-1">
+                    <button id="tab-admin" class="pb-3 text-sm font-semibold text-blue-400 border-b-2 border-blue-500 transition-colors flex items-center justify-center gap-2" onclick="selectRole('admin')">
+                        <span class="material-symbols-outlined text-lg">admin_panel_settings</span> ADMIN
+                    </button>
+                    <button id="tab-responder" class="pb-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-300 transition-colors flex items-center justify-center gap-2" onclick="selectRole('responder')">
+                        <span class="material-symbols-outlined text-lg">emergency_home</span> RESPONDER
+                    </button>
+                </div>
+
+                <!-- Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-400 ml-1">Email Address</label>
+                        <input type="email" value="name@agency.gov" class="w-full bg-slate-800/50 border border-white/10 rounded px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between ml-1">
+                            <label class="text-xs font-semibold text-slate-400">Password</label>
+                            <a href="#" class="text-xs text-blue-500 hover:text-blue-400 transition-colors">Forgot?</a>
+                        </div>
+                        <div class="relative">
+                            <input type="password" value="password123" class="w-full bg-slate-800/50 border border-white/10 rounded px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+                            <button type="button" class="absolute right-3 top-3 text-slate-500 hover:text-slate-300">
+                                <span class="material-symbols-outlined text-lg">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 mt-2">
+                        Sign In <span class="material-symbols-outlined text-lg">login</span>
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-6 border-t border-white/5 flex gap-3 items-start">
+                    <span class="material-symbols-outlined text-amber-500 text-lg mt-0.5">warning</span>
+                    <p class="text-[10px] uppercase text-slate-500 leading-relaxed font-medium">
+                        This is a secure government system. All activities are monitored. Unauthorized access is prohibited by law.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-6 text-center text-xs text-slate-600 space-x-6">
+        <a href="#" class="hover:text-slate-400 transition-colors">Support</a>
+        <span class="text-slate-800">•</span>
+        <a href="#" class="hover:text-slate-400 transition-colors">Privacy Policy</a>
+        <span class="text-slate-800">•</span>
+        <a href="#" class="hover:text-slate-400 transition-colors">System Documentation</a>
+    </footer>
+
+    <script>
+        let currentRole = 'admin';
+
+        function selectRole(role) {
+            currentRole = role;
+            const adminTab = document.getElementById('tab-admin');
+            const responderTab = document.getElementById('tab-responder');
+            
+            if (role === 'admin') {
+                adminTab.className = "pb-3 text-sm font-semibold text-blue-400 border-b-2 border-blue-500 transition-colors flex items-center justify-center gap-2";
+                responderTab.className = "pb-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-300 transition-colors flex items-center justify-center gap-2";
+            } else {
+                responderTab.className = "pb-3 text-sm font-semibold text-blue-400 border-b-2 border-blue-500 transition-colors flex items-center justify-center gap-2";
+                adminTab.className = "pb-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-300 transition-colors flex items-center justify-center gap-2";
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            if (currentRole === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'responder.html';
+            }
+        }
+    </script>
+</body>
+</html>
